@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080810" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Compre Finder" />
+  <title>Compre Room Finder — BITS Pilani</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <script src="exam_data.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080810;
+      --surface: #0c0c18;
+      --card: #141420;
+      --card-hover: #1a1a2e;
+      --border: #1e1e35;
+      --border-bright: #2a2a48;
+      --text: #e8e8f0;
+      --text-muted: #7070a0;
+      --text-dim: #4a4a70;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --accent-dim: #1e1e45;
+      --purple: #a78bfa;
+      --purple-dim: #2d1f5e;
+      --green: #34d399;
+      --green-dim: #052e16;
+      --yellow: #fbbf24;
+      --yellow-dim: #2d1d00;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 24px 16px 0;
+      text-align: center;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 100px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-bottom: 12px;
+    }
+
+    .header-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-light);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    h1 {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #e8e8f0 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      margin: 0 16px 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 8px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-dim);
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.4);
+    }
+
+    .tab-btn svg { flex-shrink: 0; }
+
+    /* ── Tab panels ── */
+    .tab-panel { display: none; flex-direction: column; flex: 1; }
+    .tab-panel.active { display: flex; }
+
+    /* ── Shared search input style ── */
+    .field-wrap {
+      padding: 0 16px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+      transition: color 0.2s;
+      z-index: 1;
+    }
+
+    .field-wrap:focus-within .field-icon { color: var(--accent-light); }
+
+    .field-input {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 44px 15px 48px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .field-input::placeholder { color: var(--text-dim); }
+
+    .field-input:focus {
+      border-color: var(--accent);
+      background: var(--card-hover);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15), 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    #sid {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    #sid::placeholder {
+      font-family: -apple-system, system-ui, sans-serif;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--border-bright);
+      border: none;
+      border-radius: 50%;
+      width: 24px; height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 1;
+    }
+    .clear-btn.visible { opacity: 1; }
+
+    /* ── Autocomplete dropdown ── */
+    .ac-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 16px;
+      right: 16px;
+      background: var(--card);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      z-index: 200;
+      overflow: hidden;
+      display: none;
+    }
+
+    .ac-dropdown.open { display: block; }
+
+    .ac-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.focused { background: var(--card-hover); }
+
+    .ac-item-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent-light);
+    }
+
+    .ac-item-body { flex: 1; min-width: 0; }
+
+    .ac-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ac-item-code {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'SF Mono', monospace;
+      margin-top: 1px;
+    }
+
+    mark {
+      background: transparent;
+      color: var(--accent-light);
+      font-weight: 700;
+    }
+
+    .ac-no-results {
+      padding: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    /* ── Chips ── */
+    .chips-area {
+      padding: 10px 16px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .course-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 100px;
+      padding: 5px 8px 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-light);
+      animation: fadeSlideIn 0.15s ease both;
+    }
+
+    .chip-x {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--accent-light);
+      opacity: 0.55;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .chip-x:hover { opacity: 1; background: rgba(99,102,241,0.2); }
+
+    /* ── Shared results area ── */
+    .results-area {
+      flex: 1;
+      padding: 16px 16px calc(24px + var(--safe-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ── Empty / no-result states ── */
+    .state-box {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--text-dim);
+    }
+
+    .state-box .icon { font-size: 44px; margin-bottom: 14px; opacity: 0.55; }
+    .state-box strong { display: block; font-size: 15px; color: var(--text-muted); margin-bottom: 6px; }
+    .state-box p { font-size: 13px; line-height: 1.7; }
+
+    .hint-bar {
+      padding: 8px 20px 0;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .hint-bar code {
+      background: var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: monospace;
+      color: var(--text-muted);
+    }
+
+    /* ── Results header ── */
+    .results-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .results-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .results-count {
+      font-size: 12px;
+      background: var(--accent-dim);
+      color: var(--accent-light);
+      border-radius: 100px;
+      padding: 2px 10px;
+      font-weight: 600;
+    }
+
+    /* ── Date group ── */
+    .date-group { margin-bottom: 22px; }
+
+    .date-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    /* ── Exam card (by-ID mode) ── */
+    .exam-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 17px;
+      margin-bottom: 9px;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease both;
+    }
+
+    .exam-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 3px 0 0 3px;
+    }
+
+    .exam-card.today::before { background: var(--green); }
+    .exam-card.tomorrow::before { background: var(--yellow); }
+    .exam-card.past::before { background: var(--border-bright); opacity: 0.5; }
+    .exam-card.past { opacity: 0.5; }
+
+    .exam-card:hover {
+      border-color: var(--border-bright);
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .course-info { flex: 1; min-width: 0; }
+
+    .course-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-no {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-family: 'SF Mono', monospace;
+    }
+
+    .room-badge {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent-dim), var(--purple-dim));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 5px 13px;
+      text-align: center;
+    }
+
+    .room-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-light);
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .room-number {
+      font-size: 21px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .time-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .time-session {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── Countdown chips ── */
+    .countdown-chip {
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 100px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .chip-today    { background: var(--green-dim);   color: var(--green);        border: 1px solid rgba(52,211,153,0.3); }
+    .chip-tomorrow { background: var(--yellow-dim);  color: var(--yellow);       border: 1px solid rgba(251,191,36,0.3); }
+    .chip-soon     { background: var(--accent-dim);  color: var(--accent-light); border: 1px solid rgba(99,102,241,0.3); }
+    .chip-future   { background: var(--surface);     color: var(--text-dim);     border: 1px solid var(--border); }
+    .chip-past     { background: transparent;        color: var(--text-dim);     border: 1px solid var(--border); }
+
+    /* ── Course schedule cards (My Courses mode) ── */
+    .sched-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      animation: fadeSlideIn 0.2s ease both;
+    }
+
+    .sched-card-header {
+      padding: 14px 17px 11px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sched-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sched-card-code {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'SF Mono', monospace;
+      margin-top: 2px;
+    }
+
+    .sched-remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-dim);
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .sched-remove-btn:hover { color: var(--text-muted); background: var(--border); }
+
+    .sched-exam-row {
+      padding: 11px 17px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .sched-exam-row:last-child { border-bottom: none; }
+    .sched-exam-row.past { opacity: 0.45; }
+
+    .sched-exam-row::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 0;
+    }
+
+    .sched-exam-row.today::before   { background: var(--green); }
+    .sched-exam-row.tomorrow::before{ background: var(--yellow); }
+    .sched-exam-row.past::before    { background: var(--border-bright); opacity: 0.5; }
+
+    .sched-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sched-date-time { display: flex; flex-direction: column; gap: 2px; }
+
+    .sched-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .sched-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* room pills row */
+    .rooms-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .room-pill {
+      background: var(--accent-dim);
+      border: 1px solid var(--border-bright);
+      border-radius: 8px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-light);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .room-pill:hover { background: var(--card-hover); border-color: var(--accent); }
+
+    /* expandable ranges table */
+    .rooms-detail {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .rooms-detail.open { display: block; }
+
+    .rooms-detail-row {
+      display: flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .rooms-detail-row:last-child { border-bottom: none; }
+
+    .rd-room {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 44px;
+    }
+
+    .rd-range {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: 'SF Mono', monospace;
+      flex: 1;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .expand-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 2px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s;
+    }
+
+    .expand-btn:hover { color: var(--text-muted); }
+
+    .expand-btn svg { transition: transform 0.2s; }
+    .expand-btn.open svg { transform: rotate(180deg); }
+
+    /* ── Remembered bar ── */
+    .remembered-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 16px 0;
+      padding: 10px 14px;
+      background: var(--green-dim);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      border-radius: 12px;
+      animation: fadeSlideIn 0.2s ease both;
+    }
+
+    .remembered-bar .rb-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .remembered-bar .rb-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+    }
+
+    .remembered-bar .rb-text {
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .remembered-bar .rb-text strong {
+      font-family: 'SF Mono', monospace;
+      font-weight: 700;
+    }
+
+    .rb-change {
+      background: none;
+      border: 1px solid rgba(52,211,153,0.4);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .rb-change:hover { background: rgba(52,211,153,0.1); }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 10px 20px calc(10px + var(--safe-bottom));
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(7px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (min-width: 480px) {
+      .header { padding-left: 24px; padding-right: 24px; }
+      .tabs { margin-left: 24px; margin-right: 24px; max-width: 520px; margin-left: auto; margin-right: auto; }
+      .field-wrap { max-width: 560px; margin: 0 auto; }
+      .results-area { max-width: 560px; margin: 0 auto; padding-left: 0; padding-right: 0; }
+      .chips-area { max-width: 560px; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-badge">BITS Pilani · Compre 2026</div>
+    <h1>Compre Room Finder</h1>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="id">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+        Student ID
+      </button>
+      <button class="tab-btn" data-tab="courses">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        My Courses
+      </button>
+    </div>
+  </header>
+
+  <!-- ════════════════ TAB: Student ID ════════════════ -->
+  <div id="panel-id" class="tab-panel active">
+    <div style="height:12px"></div>
+    <div class="field-wrap">
+      <svg class="field-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="sid" class="field-input"
+        type="text" autocomplete="off" autocorrect="off"
+        autocapitalize="characters" spellcheck="false"
+        placeholder="e.g. 2024A3PS0001P" maxlength="15" inputmode="text" />
+      <button class="clear-btn" id="sidClear" aria-label="Clear">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="hint-bar" id="sidHint" style="display:none">
+      Format: <code>2024A3PS0001P</code> — paste from your ID card
+    </div>
+
+    <div class="remembered-bar" id="rememberedBar" style="display:none">
+      <div class="rb-left">
+        <div class="rb-dot"></div>
+        <span class="rb-text" id="rbText"></span>
+      </div>
+      <button class="rb-change" id="rbChange">Change ID</button>
+    </div>
+
+    <div class="results-area" id="sidResults">
+      <div class="state-box" id="sidEmpty">
+        <div class="icon">🎓</div>
+        <strong>Find your exam room</strong>
+        <p>Enter your BITS student ID above.<br>All your seating assignments appear instantly.</p>
+      </div>
+      <div id="sidCards" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════ TAB: My Courses ════════════════ -->
+  <div id="panel-courses" class="tab-panel">
+    <div style="height:12px"></div>
+
+    <!-- Course search with autocomplete -->
+    <div class="field-wrap" style="z-index:100">
+      <svg class="field-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="courseSearch" class="field-input"
+        type="text" autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false"
+        placeholder="Search by course name or code…" />
+      <div id="acDropdown" class="ac-dropdown"></div>
+    </div>
+
+    <!-- Chips for selected courses -->
+    <div class="chips-area" id="chipsArea"></div>
+
+    <!-- Schedule results -->
+    <div class="results-area" id="courseResults">
+      <div class="state-box" id="courseEmpty">
+        <div class="icon">📚</div>
+        <strong>Add your courses</strong>
+        <p>Search above and pick your courses.<br>See when each exam is and which rooms are assigned.</p>
+      </div>
+      <div id="courseCards" style="display:none"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    BITS Pilani · Second Semester 2025–26 · Comprehensive Exams
+  </footer>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   Shared utilities
+══════════════════════════════════════════════════ */
+const MONTH_MAP = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
+
+function parseDate(s) {
+  const p = s.trim().split(' ');
+  if (p.length < 3) return null;
+  const d = parseInt(p[0]), m = MONTH_MAP[p[1]], y = parseInt(p[2]);
+  if (isNaN(d) || m === undefined || isNaN(y)) return null;
+  return new Date(y, m, d);
+}
+
+function sessionOrder(s) {
+  return /3.*pm|afternoon/i.test(s) ? 1 : 0;
+}
+
+function daysUntil(date) {
+  const t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((date - t) / 86400000);
+}
+
+function countdownChip(days) {
+  if (days < 0)  return `<span class="countdown-chip chip-past">Past</span>`;
+  if (days === 0) return `<span class="countdown-chip chip-today">TODAY</span>`;
+  if (days === 1) return `<span class="countdown-chip chip-tomorrow">Tomorrow</span>`;
+  if (days <= 5)  return `<span class="countdown-chip chip-soon">In ${days} days</span>`;
+  return `<span class="countdown-chip chip-future">In ${days} days</span>`;
+}
+
+function fmtDate(s) {
+  const d = parseDate(s);
+  return d ? d.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'}) : s;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function cardClass(days) {
+  if (days < 0) return 'past';
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  return '';
+}
+
+/* ══════════════════════════════════════════════════
+   Tab switching
+══════════════════════════════════════════════════ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+    if (btn.dataset.tab === 'courses') courseSearchInput.focus();
+    else sidInput.focus();
+  });
+});
+
+/* ══════════════════════════════════════════════════
+   TAB 1 — Student ID lookup
+══════════════════════════════════════════════════ */
+const sidInput  = document.getElementById('sid');
+const sidClear  = document.getElementById('sidClear');
+const sidHint   = document.getElementById('sidHint');
+const sidEmpty  = document.getElementById('sidEmpty');
+const sidCards  = document.getElementById('sidCards');
+
+function lookupById(sid) {
+  sid = sid.trim().toUpperCase();
+  return sid.length < 5 ? [] : EXAM_DATA.filter(e => sid >= e.start_id && sid <= e.end_id);
+}
+
+function renderById(val) {
+  const v = val.trim();
+  if (!v) {
+    sidEmpty.style.display = ''; sidCards.style.display = 'none';
+    sidHint.style.display = 'none'; sidClear.classList.remove('visible');
+    return;
+  }
+  sidClear.classList.add('visible');
+  if (v.length < 5) { sidHint.style.display = ''; sidEmpty.style.display = ''; sidCards.style.display = 'none'; return; }
+  sidHint.style.display = 'none';
+
+  const matches = lookupById(v);
+  if (!matches.length) {
+    sidEmpty.style.display = ''; sidCards.style.display = 'none';
+    sidEmpty.innerHTML = `<div class="icon">🔍</div><strong>No exams found</strong>
+      <p>No seating found for <code style="background:var(--border);padding:2px 6px;border-radius:4px;font-size:12px;color:var(--text-muted)">${esc(v)}</code>.<br>Check your ID or the notice board.</p>`;
+    return;
+  }
+
+  sidEmpty.style.display = 'none';
+
+  matches.sort((a, b) => {
+    const da = parseDate(a.date), db = parseDate(b.date);
+    if (da && db && da - db !== 0) return da - db;
+    return sessionOrder(a.session) - sessionOrder(b.session);
+  });
+
+  const groups = {};
+  matches.forEach(e => { (groups[e.date] = groups[e.date] || []).push(e); });
+  const dates = Object.keys(groups).sort((a,b) => (parseDate(a)||0) - (parseDate(b)||0));
+
+  let html = `<div class="results-hd"><span class="results-label">Your Exams</span>
+    <span class="results-count">${matches.length} exam${matches.length > 1 ? 's' : ''}</span></div>`;
+
+  for (const date of dates) {
+    const d = parseDate(date), days = d ? daysUntil(d) : 999;
+    html += `<div class="date-group"><div class="date-label">${fmtDate(date)}</div>`;
+    for (const e of groups[date]) {
+      html += `<div class="exam-card ${cardClass(days)}">
+        <div class="card-top">
+          <div class="course-info">
+            <div class="course-title">${esc(e.course_title)}</div>
+            <div class="course-no">${esc(e.course_no)}</div>
+          </div>
+          <div class="room-badge">
+            <span class="room-label">Room</span>
+            <span class="room-number">${esc(e.room)}</span>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="time-info">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="time-session">${esc(e.session)}</span>
+          </div>
+          ${countdownChip(days)}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  sidCards.innerHTML = html;
+  sidCards.style.display = '';
+}
+
+const SAVED_ID_KEY = 'bits_saved_id';
+const rbBar    = document.getElementById('rememberedBar');
+const rbText   = document.getElementById('rbText');
+const rbChange = document.getElementById('rbChange');
+
+function showRememberedBar(id) {
+  // Mask middle digits: 2024A3PS****P
+  const masked = id.length > 5
+    ? id.slice(0, 8) + '****' + id.slice(-1)
+    : id;
+  rbText.innerHTML = `Saved as <strong>${esc(masked)}</strong>`;
+  rbBar.style.display = '';
+}
+
+function clearSavedId() {
+  localStorage.removeItem(SAVED_ID_KEY);
+  rbBar.style.display = 'none';
+  sidInput.value = '';
+  sidInput.focus();
+  renderById('');
+}
+
+rbChange.addEventListener('click', clearSavedId);
+
+let sidTimer;
+sidInput.addEventListener('input', () => {
+  clearTimeout(sidTimer);
+  sidTimer = setTimeout(() => {
+    const v = sidInput.value.trim().toUpperCase();
+    renderById(v);
+    // Auto-save once we get a hit with a full-length ID
+    if (v.length >= 12 && lookupById(v).length > 0) {
+      localStorage.setItem(SAVED_ID_KEY, v);
+      showRememberedBar(v);
+    }
+  }, 110);
+});
+
+sidClear.addEventListener('click', () => { sidInput.value = ''; sidInput.focus(); renderById(''); rbBar.style.display = 'none'; });
+
+// Auto-load saved ID on every app open
+const savedId = localStorage.getItem(SAVED_ID_KEY);
+if (savedId) {
+  sidInput.value = savedId;
+  renderById(savedId);
+  showRememberedBar(savedId);
+}
+
+/* ══════════════════════════════════════════════════
+   TAB 2 — My Courses: build course index + fuzzy search
+══════════════════════════════════════════════════ */
+
+// Build unique course list and course→exams map
+const COURSE_INDEX = {};   // course_no → { code, title, exams[] }
+
+for (const e of EXAM_DATA) {
+  if (!COURSE_INDEX[e.course_no]) {
+    COURSE_INDEX[e.course_no] = { code: e.course_no, title: e.course_title, exams: {} };
+  }
+  const key = `${e.date}|||${e.session}`;
+  if (!COURSE_INDEX[e.course_no].exams[key]) {
+    COURSE_INDEX[e.course_no].exams[key] = { date: e.date, session: e.session, rooms: [] };
+  }
+  COURSE_INDEX[e.course_no].exams[key].rooms.push({ room: e.room, start_id: e.start_id, end_id: e.end_id });
+}
+
+const ALL_COURSES = Object.values(COURSE_INDEX).map(c => ({
+  ...c,
+  exams: Object.values(c.exams).sort((a, b) => {
+    const da = parseDate(a.date), db = parseDate(b.date);
+    if (da && db && da - db !== 0) return da - db;
+    return sessionOrder(a.session) - sessionOrder(b.session);
+  })
+}));
+
+// Tiered fuzzy search — no external lib needed
+function searchCourses(query) {
+  query = query.trim().toLowerCase();
+  if (!query) return [];
+  const results = [];
+  for (const c of ALL_COURSES) {
+    const titleLo = c.title.toLowerCase();
+    const codeLo  = c.code.toLowerCase();
+    let score = 0;
+
+    if (codeLo === query)                                               score = 100;
+    else if (codeLo.startsWith(query))                                  score = 88;
+    else if (codeLo.split(/[\s,]+/).some(w => w.startsWith(query)))    score = 78;
+    else if (titleLo.startsWith(query))                                 score = 72;
+    else if (titleLo.split(' ').some(w => w.startsWith(query)))        score = 64;
+    else if (codeLo.includes(query))                                    score = 48;
+    else if (titleLo.includes(query))                                   score = 40;
+    else {
+      // subsequence check
+      let qi = 0;
+      for (let i = 0; i < titleLo.length && qi < query.length; i++)
+        if (titleLo[i] === query[qi]) qi++;
+      if (qi === query.length) score = 18;
+    }
+    if (score > 0) results.push({ ...c, score });
+  }
+  return results.sort((a, b) => b.score - a.score).slice(0, 9);
+}
+
+// Highlight matched substring in text
+function highlight(text, query) {
+  if (!query) return esc(text);
+  const lo = text.toLowerCase();
+  const q = query.toLowerCase();
+  const idx = lo.indexOf(q);
+  if (idx === -1) {
+    // try word-start highlight
+    const words = text.split(' ');
+    return words.map(w => {
+      const wl = w.toLowerCase();
+      if (wl.startsWith(q)) {
+        return `<mark>${esc(w.slice(0, q.length))}</mark>${esc(w.slice(q.length))}`;
+      }
+      return esc(w);
+    }).join(' ');
+  }
+  return esc(text.slice(0, idx)) +
+    `<mark>${esc(text.slice(idx, idx + q.length))}</mark>` +
+    esc(text.slice(idx + q.length));
+}
+
+/* ── Selected courses state ── */
+let myCourses = JSON.parse(localStorage.getItem('bits_my_courses') || '[]');
+
+function saveCourses() {
+  localStorage.setItem('bits_my_courses', JSON.stringify(myCourses));
+}
+
+function addCourse(code) {
+  if (!myCourses.includes(code)) {
+    myCourses.push(code);
+    saveCourses();
+    renderCourses();
+  }
+}
+
+function removeCourse(code) {
+  myCourses = myCourses.filter(c => c !== code);
+  saveCourses();
+  renderCourses();
+}
+
+/* ── Autocomplete ── */
+const courseSearchInput = document.getElementById('courseSearch');
+const acDropdown = document.getElementById('acDropdown');
+let acResults = [];
+let acFocused = -1;
+
+function openDropdown(items, query) {
+  acResults = items;
+  acFocused = -1;
+  if (!items.length) {
+    acDropdown.innerHTML = `<div class="ac-no-results">No courses matching "<strong>${esc(query)}</strong>"</div>`;
+  } else {
+    acDropdown.innerHTML = items.map((c, i) =>
+      `<div class="ac-item" data-idx="${i}">
+        <div class="ac-item-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </div>
+        <div class="ac-item-body">
+          <div class="ac-item-title">${highlight(c.title, query)}</div>
+          <div class="ac-item-code">${highlight(c.code, query)}</div>
+        </div>
+      </div>`
+    ).join('');
+  }
+  acDropdown.classList.add('open');
+}
+
+function closeDropdown() {
+  acDropdown.classList.remove('open');
+  acFocused = -1;
+}
+
+function setFocused(idx) {
+  acDropdown.querySelectorAll('.ac-item').forEach((el, i) => {
+    el.classList.toggle('focused', i === idx);
+  });
+  acFocused = idx;
+}
+
+acDropdown.addEventListener('mousedown', e => {
+  const item = e.target.closest('.ac-item');
+  if (!item) return;
+  e.preventDefault();
+  const idx = parseInt(item.dataset.idx);
+  if (acResults[idx]) {
+    addCourse(acResults[idx].code);
+    courseSearchInput.value = '';
+    closeDropdown();
+  }
+});
+
+let acTimer;
+courseSearchInput.addEventListener('input', () => {
+  clearTimeout(acTimer);
+  const q = courseSearchInput.value.trim();
+  if (!q) { closeDropdown(); return; }
+  acTimer = setTimeout(() => {
+    const results = searchCourses(q);
+    openDropdown(results, q);
+  }, 80);
+});
+
+courseSearchInput.addEventListener('keydown', e => {
+  if (!acDropdown.classList.contains('open')) return;
+  const items = acDropdown.querySelectorAll('.ac-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    setFocused(Math.min(acFocused + 1, items.length - 1));
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    setFocused(Math.max(acFocused - 1, 0));
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (acFocused >= 0 && acResults[acFocused]) {
+      addCourse(acResults[acFocused].code);
+      courseSearchInput.value = '';
+      closeDropdown();
+    } else if (acResults.length === 1) {
+      addCourse(acResults[0].code);
+      courseSearchInput.value = '';
+      closeDropdown();
+    }
+  } else if (e.key === 'Escape') {
+    closeDropdown();
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!courseSearchInput.contains(e.target) && !acDropdown.contains(e.target)) {
+    closeDropdown();
+  }
+});
+
+/* ── Render chips + course cards ── */
+function renderCourses() {
+  const chipsArea  = document.getElementById('chipsArea');
+  const courseEmpty = document.getElementById('courseEmpty');
+  const courseCards = document.getElementById('courseCards');
+
+  // Chips
+  chipsArea.innerHTML = myCourses.map(code => {
+    const c = COURSE_INDEX[code];
+    if (!c) return '';
+    return `<div class="course-chip">
+      ${esc(c.code)}
+      <button class="chip-x" data-code="${esc(code)}" aria-label="Remove">
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>`;
+  }).join('');
+
+  chipsArea.querySelectorAll('.chip-x').forEach(btn => {
+    btn.addEventListener('click', () => removeCourse(btn.dataset.code));
+  });
+
+  if (!myCourses.length) {
+    courseEmpty.style.display = '';
+    courseCards.style.display = 'none';
+    courseEmpty.innerHTML = `<div class="icon">📚</div><strong>Add your courses</strong>
+      <p>Search above and pick your courses.<br>See when each exam is and which rooms are assigned.</p>`;
+    return;
+  }
+
+  courseEmpty.style.display = 'none';
+  courseCards.style.display = '';
+
+  let html = `<div class="results-hd">
+    <span class="results-label">My Schedule</span>
+    <span class="results-count">${myCourses.length} course${myCourses.length > 1 ? 's' : ''}</span>
+  </div>`;
+
+  for (const code of myCourses) {
+    const c = COURSE_INDEX[code];
+    if (!c) continue;
+
+    html += `<div class="sched-card">
+      <div class="sched-card-header">
+        <div>
+          <div class="sched-card-title">${esc(c.title)}</div>
+          <div class="sched-card-code">${esc(c.code)}</div>
+        </div>
+        <button class="sched-remove-btn" data-code="${esc(code)}" aria-label="Remove course">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>`;
+
+    for (const exam of c.exams) {
+      const d = parseDate(exam.date), days = d ? daysUntil(d) : 999;
+      const cc = cardClass(days);
+      const examId = `exam_${code.replace(/[\s,]/g,'_')}_${exam.date.replace(/\s/g,'_')}`;
+
+      const roomPills = exam.rooms.map(r =>
+        `<span class="room-pill">${esc(r.room)}</span>`
+      ).join('');
+
+      const roomsTable = exam.rooms.map(r =>
+        `<div class="rooms-detail-row">
+          <span class="rd-room">${esc(r.room)}</span>
+          <span class="rd-range">${esc(r.start_id)} – ${esc(r.end_id)}</span>
+        </div>`
+      ).join('');
+
+      html += `<div class="sched-exam-row ${cc}">
+        <div class="sched-top-row">
+          <div class="sched-date-time">
+            <div class="sched-date">${fmtDate(exam.date)}</div>
+            <div class="sched-time">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              ${esc(exam.session)}
+            </div>
+          </div>
+          ${countdownChip(days)}
+        </div>
+        <div class="rooms-pills">${roomPills}</div>
+        <button class="expand-btn" data-target="${examId}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+          ${exam.rooms.length} room${exam.rooms.length > 1 ? 's' : ''} · tap to see ID ranges
+        </button>
+        <div class="rooms-detail" id="${examId}">
+          ${roomsTable}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  courseCards.innerHTML = html;
+
+  // Remove buttons on cards
+  courseCards.querySelectorAll('.sched-remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => removeCourse(btn.dataset.code));
+  });
+
+  // Expand/collapse room range tables
+  courseCards.querySelectorAll('.expand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.target);
+      const open = target.classList.toggle('open');
+      btn.classList.toggle('open', open);
+      btn.childNodes[btn.childNodes.length - 1].textContent =
+        open ? ` ${target.querySelectorAll('.rooms-detail-row').length} rooms · hide ID ranges`
+              : ` ${target.querySelectorAll('.rooms-detail-row').length} room${target.querySelectorAll('.rooms-detail-row').length > 1 ? 's' : ''} · tap to see ID ranges`;
+    });
+  });
+}
+
+// Initial render
+renderCourses();
+
+/* ══════════════════════════════════════════════════
+   PWA
+══════════════════════════════════════════════════ */
+window.addEventListener('beforeinstallprompt', e => e.preventDefault());
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
