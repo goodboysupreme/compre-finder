@@ -4,7 +4,7 @@
 // ═══════════════════════════════════════════════════════
 
 // ── 1. CHANGE THIS to your hosted exam_data.json URL ──
-const DATA_URL = "https://YOUR_USERNAME.github.io/compre-finder/exam_data.json";
+const DATA_URL = "https://goodboysupreme.github.io/compre-finder/exam_data.json";
 
 // ─────────────────────────────────────────────────────
 const ID_KEY    = "bits_compre_student_id";
